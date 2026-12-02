@@ -1,0 +1,14 @@
+mod days;
+use days::*;
+use std::env;
+fn main() {
+    for arg in env::args() {
+        let num_day = arg.parse::<u32>();
+        if let Ok(num) = num_day {
+            match num {
+                1 => day1::day1(num),
+                _ => println!("invalid arg!!!!!!!!"),
+            }
+        }
+    }
+}
