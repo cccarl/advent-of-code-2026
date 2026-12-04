@@ -7,6 +7,7 @@ fn main() {
         if let Ok(num) = num_day {
             match num {
                 1 => day1::day1(num),
+                2 => day2::day2(num),
                 _ => println!("invalid arg!!!!!!!!"),
             }
         }

@@ -32,7 +32,7 @@ pub fn day1(input_num: u32) {
         counters_in_sorted.push(counter);
     }
     counters_in_sorted.sort_by(|a, b| b.1.cmp(&a.1));
-    println!("{:?}", counters_in_sorted);
+    //println!("{:?}", counters_in_sorted);
     let final_result = counters_in_sorted[0].0 * counters_in_sorted[1].0 * counters_in_sorted[2].0;
     println!("Result of part 1: {}", final_result);
     counters_in_sorted.reverse();
