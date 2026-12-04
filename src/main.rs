@@ -8,6 +8,7 @@ fn main() {
             match num {
                 1 => day1::day1(num),
                 2 => day2::day2(num),
+                3 => day3::day3(num),
                 _ => println!("invalid arg!!!!!!!!"),
             }
         }
