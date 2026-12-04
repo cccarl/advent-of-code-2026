@@ -4,7 +4,7 @@ use std::{
     io::{BufReader, Read},
 };
 
-#[derive(Hash, Eq, PartialEq)]
+#[derive(Hash, Eq, PartialEq, Debug)]
 struct TreeCoord {
     x: usize,
     y: usize,
@@ -23,8 +23,8 @@ pub fn day3(input_num: u32) {
     let field_h = raw_input.lines().count();
 
     let mut tree_map: HashSet<TreeCoord> = HashSet::new();
-    for (x, line) in raw_input.lines().enumerate() {
-        for (y, char) in line.chars().enumerate() {
+    for (y, line) in raw_input.lines().enumerate() {
+        for (x, char) in line.chars().enumerate() {
             if char == '#' {
                 tree_map.insert(TreeCoord { x, y });
             }
@@ -68,6 +68,7 @@ pub fn day3(input_num: u32) {
                         }) {
                             continue;
                         }
+                        //println!("Tree found: {:?}, side size: {}", sqr_upleft, side_size);
                         final_tree_count += 1;
                     }
                 }
@@ -76,7 +77,65 @@ pub fn day3(input_num: u32) {
         }
     }
 
-    println!("Final tree count: {}", final_tree_count);
+    println!("[part 1] Final tree count: {}", final_tree_count);
+
+    // part 2: rotated trees count!!
+    let mut final_tree_count = 0;
+    for cursor_y in 0..(field_h - 1) {
+        for cursor_x in 0..(field_w - 1) {
+            let tree_found = tree_map.get(&TreeCoord {
+                x: cursor_x,
+                y: cursor_y,
+            });
+
+            match tree_found {
+                Some(sqr_upleft) => {
+                    let biggest_square = if field_h > field_w { field_h } else { field_w };
+                    for side_size in 1..=biggest_square {
+                        for rotation in 0..side_size {
+                            // up right check
+                            let x_res = (sqr_upleft.x + side_size).checked_sub(rotation);
+                            let x = if let Some(x) = x_res { x } else { continue };
+                            let up_right = TreeCoord {
+                                x,
+                                y: sqr_upleft.y + rotation,
+                            };
+                            if let None = tree_map.get(&up_right) {
+                                continue;
+                            }
+
+                            // down right check
+                            let x_res = up_right.x.checked_sub(rotation);
+                            let x = if let Some(x) = x_res { x } else { continue };
+                            let y_res = (up_right.y + side_size).checked_sub(rotation);
+                            let y = if let Some(y) = y_res { y } else { continue };
+                            let down_right = TreeCoord { x, y };
+                            if let None = tree_map.get(&down_right) {
+                                continue;
+                            }
+
+                            // down left check
+                            let x_res = (down_right.x + rotation).checked_sub(side_size);
+                            let x = if let Some(x) = x_res { x } else { continue };
+                            let y_res = down_right.y.checked_sub(rotation);
+                            let y = if let Some(y) = y_res { y } else { continue };
+                            let down_left = TreeCoord { x, y };
+                            if let None = tree_map.get(&down_left) {
+                                continue;
+                            }
+                            // println!(
+                            //     "Tree found: {:?}, side: {}, rotation: {}",
+                            //     sqr_upleft, side_size, rotation
+                            // );
+                            final_tree_count += 1;
+                        }
+                    }
+                }
+                None => continue,
+            }
+        }
+    }
+    println!("[part 2] Final tree count: {}", final_tree_count);
 }
 
 fn parsed(input_num: u32) -> std::io::Result<String> {

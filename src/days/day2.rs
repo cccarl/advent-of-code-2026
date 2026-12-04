@@ -1,17 +1,16 @@
 use std::{
-    collections::HashSet,
     fs::File,
     io::{BufReader, Read},
 };
 
-enum Color {
-    RED = 0,
-    ORANGE = 1,
-    YELLOW = 2,
-    GREEN = 3,
-    BLUE = 4,
-    VIOLET = 5,
-}
+// enum Color {
+//     RED = 0,
+//     ORANGE = 1,
+//     YELLOW = 2,
+//     GREEN = 3,
+//     BLUE = 4,
+//     VIOLET = 5,
+// }
 
 const AMOUNT_OF_OPTIONS: i32 = 6; // hardcoding ftw
 
