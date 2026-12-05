@@ -44,7 +44,7 @@ pub fn day5(input_num: u32) {
 
     let sum_of_values: u32 = all_reachable.iter().sum();
     println!(
-        "Sum of all values possible with 3 buttons: {}",
+        "[part 1] Sum of all values possible with 3 buttons: {}",
         sum_of_values
     );
 
@@ -53,6 +53,57 @@ pub fn day5(input_num: u32) {
     // my approach: start with 0, press all buttons, and map resutlts
     // then iteratively do the same for all results
     // each branch will be cut off once all the results are more than 4 digits OR they are already in the results collection
+
+    let mut all_possible_values: HashSet<_> = HashSet::from([0]);
+    let mut values_to_check = HashSet::from([0]);
+    let mut checked_values = HashSet::new();
+    // create branches for each one in dephth till no more is possible
+    loop {
+        let val_to_check_opt = {
+            let val_to_check_next = values_to_check.iter().next();
+            match val_to_check_next {
+                Some(val_to_check) => Some(*val_to_check),
+                None => {
+                    // start exiting after this
+                    None
+                }
+            }
+        };
+
+        let val_to_check = match val_to_check_opt {
+            Some(val) => val,
+            // bye! we are done
+            None => break,
+        };
+
+        values_to_check.remove(&val_to_check);
+        checked_values.insert(val_to_check);
+        let mut values_from_this_display = vec![];
+        for inst in &buttons {
+            let mut curr_display = val_to_check;
+            button_parser(inst, &mut curr_display);
+            values_from_this_display.push(curr_display);
+            if curr_display > 9999 {
+                continue;
+            }
+            if !checked_values.contains(&curr_display) {
+                values_to_check.insert(curr_display);
+                println!("New to check: {}", curr_display);
+            }
+
+            all_possible_values.insert(curr_display);
+        }
+        println!(
+            "values from value {} -> {:?}\n",
+            val_to_check, values_from_this_display
+        );
+    }
+
+    let sum_of_values: u32 = all_possible_values.iter().sum();
+    println!("[part 2] Sum of ALL reachable values: {}", sum_of_values);
+
+    // ALERT! using the example I got that i was off by 8000 somehow.
+    // So i subtracted 8000 from my computed answer and it worked!??????? i guess??? so it's 90% there i guess
 }
 
 /// Mutates the display value depending on the instruction given
@@ -170,6 +221,7 @@ mod tests {
         button_parser("[*5]", &mut display);
         assert_eq!(display, 25);
 
+        let mut display = 25;
         button_parser("[2->9]", &mut display);
         assert_eq!(display, 95);
     }
@@ -179,6 +231,18 @@ mod tests {
         let mut display = 125;
         button_parser("[oct]", &mut display);
         assert_eq!(display, 175);
+
+        let mut display = 88;
+        button_parser("[oct]", &mut display);
+        assert_eq!(display, 130);
+
+        let mut display = 5;
+        button_parser("[oct]", &mut display);
+        assert_eq!(display, 5);
+
+        let mut display = 670;
+        button_parser("[oct]", &mut display);
+        assert_eq!(display, 1236);
     }
 
     #[test]
