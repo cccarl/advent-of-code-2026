@@ -101,9 +101,6 @@ pub fn day5(input_num: u32) {
 
     let sum_of_values: u32 = all_possible_values.iter().sum();
     println!("[part 2] Sum of ALL reachable values: {}", sum_of_values);
-
-    // ALERT! using the example I got that i was off by 8000 somehow.
-    // So i subtracted 8000 from my computed answer and it worked!??????? i guess??? so it's 90% there i guess
 }
 
 /// Mutates the display value depending on the instruction given
@@ -169,7 +166,7 @@ fn button_parser(instruction: &str, display_value: &mut u32) {
             // add all values that will componse the new octal number
             let mut octal_val_to_add = 1;
             let mut octal_decomp_vals = vec![];
-            while octal_val_to_add < *display_value {
+            while octal_val_to_add <= *display_value {
                 octal_decomp_vals.push(octal_val_to_add);
                 octal_val_to_add = octal_val_to_add * 8;
             }
@@ -243,6 +240,14 @@ mod tests {
         let mut display = 670;
         button_parser("[oct]", &mut display);
         assert_eq!(display, 1236);
+
+        let mut display = 55555;
+        button_parser("[oct]", &mut display);
+        assert_eq!(display, 154403);
+
+        let mut display = 64;
+        button_parser("[oct]", &mut display);
+        assert_eq!(display, 100);
     }
 
     #[test]
