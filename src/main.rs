@@ -9,6 +9,7 @@ fn main() {
                 1 => day1::day1(num),
                 2 => day2::day2(num),
                 3 => day3::day3(num),
+                4 => day4::day4(num),
                 _ => println!("invalid arg!!!!!!!!"),
             }
         }

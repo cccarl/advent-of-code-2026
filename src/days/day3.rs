@@ -1,3 +1,4 @@
+//https://adventofcode.com/2026/day/3
 use std::{
     collections::HashSet,
     fs::File,

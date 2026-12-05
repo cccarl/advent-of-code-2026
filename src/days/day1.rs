@@ -1,3 +1,4 @@
+//https://adventofcode.com/2026/day/1
 use std::{
     collections::HashMap,
     fs::File,

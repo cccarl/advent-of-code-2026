@@ -1,3 +1,4 @@
+//https://adventofcode.com/2026/day/2
 use std::{
     fs::File,
     io::{BufReader, Read},
