@@ -7,13 +7,13 @@ use std::{
 
 #[derive(Debug, Clone, Copy)]
 struct GridSpot {
-    id: u32,
-    assigned_x: u32,
-    assigned_y: u32,
-    connection_up: Option<u32>,
-    connection_right: Option<u32>,
-    connection_down: Option<u32>,
-    connection_left: Option<u32>,
+    id: i32,
+    assigned_x: i32,
+    assigned_y: i32,
+    connection_up: Option<i32>,
+    connection_right: Option<i32>,
+    connection_down: Option<i32>,
+    connection_left: Option<i32>,
 }
 
 pub fn day6(input_num: u32) {
@@ -25,12 +25,12 @@ pub fn day6(input_num: u32) {
         }
     };
 
-    let mut connections_unsorted: HashMap<u32, Vec<u32>> = HashMap::new();
+    let mut connections_unsorted: HashMap<i32, Vec<i32>> = HashMap::new();
     // save all ids
     for line in raw_input.lines() {
         let node: Vec<&str> = line.split('-').collect();
         //println!("{:?}", node);
-        let id: u32 = node[0].parse().unwrap();
+        let id = node[0].parse().unwrap();
         let connections: Vec<&str> = node[1].split(',').collect();
         connections_unsorted.insert(id, vec![]);
         for connection in connections {
@@ -41,20 +41,20 @@ pub fn day6(input_num: u32) {
     // set all conenctions with each id
     for line in raw_input.lines() {
         let node: Vec<&str> = line.split('-').collect();
-        let id: u32 = node[0].parse().unwrap();
+        let id = node[0].parse().unwrap();
         let connections: Vec<&str> = node[1].split(',').collect();
         // save connections of main id
         {
             let connections_of_id = connections_unsorted.get_mut(&id).unwrap();
             for connection in &connections {
-                let connection_id: u32 = connection.parse().unwrap();
+                let connection_id = connection.parse().unwrap();
                 connections_of_id.push(connection_id);
             }
         }
         // save connections in reverse (conn -> id)
         {
             for connection in &connections {
-                let connection_id: u32 = connection.parse().unwrap();
+                let connection_id: i32 = connection.parse().unwrap();
                 let connections_reverse = connections_unsorted.get_mut(&connection_id).unwrap();
                 connections_reverse.push(id);
             }
@@ -77,7 +77,7 @@ pub fn day6(input_num: u32) {
         connection_down: Some(potential_corner.1[1]),
         connection_left: None,
     };
-    println!("start position chosen: {:?}", assigned_start);
+    println!("start position chosen in 0,0: {:?}", assigned_start);
 
     // build grid in vec of vecs
     let mut grid: Vec<Vec<GridSpot>> = vec![vec![assigned_start.clone()]]; // init only row 1
@@ -116,7 +116,12 @@ pub fn day6(input_num: u32) {
                 connection_down: Some(*down_spot),
                 connection_left: Some(left_spot.id),
             };
-            println!("Next spot selected: {:?}", new_spot);
+
+            // ngl i just wanted to remove the warnings of these being unused
+            println!("UP: {:?}", new_spot.connection_up);
+            println!("DOWN: {:?}", new_spot.connection_down);
+            println!("LEFT: {:?}", new_spot.connection_left);
+            println!("RIGHT: {:?}", new_spot.connection_right);
 
             grid[0].push(new_spot);
 
@@ -308,8 +313,8 @@ pub fn day6(input_num: u32) {
                     if new_unsorted_connections.len() == 2 {
                         let new_spot_built = GridSpot {
                             id: new_id,
-                            assigned_x: col_idx as u32,
-                            assigned_y: row_idx as u32,
+                            assigned_x: col_idx as i32,
+                            assigned_y: row_idx as i32,
                             connection_up: Some(conn_up),
                             connection_right: None,
                             connection_down: None,
@@ -328,8 +333,8 @@ pub fn day6(input_num: u32) {
 
                     let new_spot_built = GridSpot {
                         id: new_id,
-                        assigned_x: col_idx as u32,
-                        assigned_y: row_idx as u32,
+                        assigned_x: col_idx as i32,
+                        assigned_y: row_idx as i32,
                         connection_up: Some(conn_up),
                         connection_right: Some(*right_id.expect("right_id should always exist")),
                         connection_down: None,
@@ -355,8 +360,8 @@ pub fn day6(input_num: u32) {
 
                 let new_spot_built = GridSpot {
                     id: new_id,
-                    assigned_x: col_idx as u32,
-                    assigned_y: row_idx as u32,
+                    assigned_x: col_idx as i32,
+                    assigned_y: row_idx as i32,
                     connection_up: Some(conn_up),
                     connection_right: None,
                     connection_down: Some(*down_id.expect("HELLO DID YOU FIND THIS")),
@@ -392,8 +397,8 @@ pub fn day6(input_num: u32) {
 
             let new_spot_built = GridSpot {
                 id: new_id,
-                assigned_x: col_idx as u32,
-                assigned_y: row_idx as u32,
+                assigned_x: col_idx as i32,
+                assigned_y: row_idx as i32,
                 connection_up: Some(prev_row[col_idx].id),
                 connection_right: right_spot_id,
                 connection_down: down_spot_id,
@@ -409,9 +414,16 @@ pub fn day6(input_num: u32) {
     }
 
     println!("\nFinal grid:");
+    let mut id_1 = None;
+    let mut id_2 = None;
     for row in &grid {
         for spot in row {
             print!("{}-", spot.id);
+            if spot.id == 1 {
+                id_1 = Some(spot);
+            } else if spot.id == 2 {
+                id_2 = Some(spot);
+            }
         }
         println!();
     }
@@ -419,6 +431,87 @@ pub fn day6(input_num: u32) {
     let len_col = grid.len();
     let middle_spot = grid[len_col / 2][len_row / 2];
     println!("\nMiddle spot ID: {}", middle_spot.id);
+
+    // part 2, ROTATE
+    let spot_1 = id_1.expect("ID 1 not found!");
+    let spot_2 = id_2.expect("ID 2 not found!");
+
+    println!("\nID 1 spot: {:?}", spot_1);
+    println!("ID 2 spot: {:?}", spot_2);
+
+    let goal_coord_1 = (47, 30);
+    let goal_coord_2 = (29, 59);
+    // fun fact: only 2 spots are needed
+    //let goal_coord_3 = (56, 35);
+
+    let distance_1_2 = (
+        spot_2.assigned_x as i32 - spot_1.assigned_x as i32,
+        spot_2.assigned_y as i32 - spot_1.assigned_y as i32,
+    );
+
+    let goal_distance_1_2 = (
+        goal_coord_2.0 as i32 - goal_coord_1.0 as i32,
+        goal_coord_2.1 as i32 - goal_coord_1.1 as i32,
+    );
+
+    println!("Distance 1-2: {:?}", distance_1_2);
+    println!("Goal distance 1-2: {:?}", goal_distance_1_2);
+    let rotation_needed = check_needed_rotation(goal_distance_1_2, distance_1_2);
+    println!("Rotation needed: {:?}", rotation_needed);
+
+    for row in &mut grid {
+        for mut spot in row {
+            rotate_grid_spot(&mut spot, rotation_needed);
+        }
+    }
+
+    // updated grid and first 3 ids
+    println!("Rotated grid!!!");
+    let mut id_1 = None;
+    let mut id_2 = None;
+    for row in &grid {
+        for spot in row {
+            //print!("{} ({},{})-", spot.id, spot.assigned_x, spot.assigned_y);
+            if spot.id == 1 {
+                id_1 = Some(spot.clone());
+            } else if spot.id == 2 {
+                id_2 = Some(spot.clone());
+            }
+        }
+        //println!();
+    }
+
+    let spot_1 = id_1.expect("ID 1 not found!");
+    let spot_2 = id_2.expect("ID 2 not found!");
+
+    let traslation_to_apply = (
+        goal_coord_1.0 - spot_1.assigned_x,
+        goal_coord_1.1 - spot_1.assigned_y,
+    );
+
+    let mut spot_2026 = None;
+    for row in &mut grid {
+        for spot in row {
+            spot.assigned_x += traslation_to_apply.0;
+            spot.assigned_y += traslation_to_apply.1;
+            if spot.id == 2026 {
+                spot_2026 = Some((spot.assigned_x.clone(), spot.assigned_y.clone()));
+            } else if spot.id == 1 {
+                println!("\nID 1 spot rotated and translated: {:?}", spot);
+            } else if spot.id == 2 {
+                println!("ID 2 spot rotated and translated: {:?}", spot);
+            }
+        }
+    }
+
+    let distance_1_2 = (
+        spot_2.assigned_x as i32 - spot_1.assigned_x as i32,
+        spot_2.assigned_y as i32 - spot_1.assigned_y as i32,
+    );
+
+    println!("NEW Distance 1-2: {:?}", distance_1_2);
+
+    println!("FINALLY: spot 2026 has the position: {:?}", spot_2026)
 }
 
 fn parsed(input_num: u32) -> std::io::Result<String> {
@@ -427,4 +520,67 @@ fn parsed(input_num: u32) -> std::io::Result<String> {
     let mut contents = String::new();
     buf_reader.read_to_string(&mut contents)?;
     Ok(contents)
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Rotation {
+    None,
+    Rotate90,
+    Rotate180,
+    Rotate270,
+    Mirror,
+    MirrorRotation90,
+    MirrorRotation180,
+    MirrorRotation270,
+}
+
+// compare 2 vectors that start from origin and have the same length
+fn check_needed_rotation((x1, y1): (i32, i32), (x2, y2): (i32, i32)) -> Rotation {
+    match (x1, y1) {
+        (x, y) if x == x2 && y == y2 => Rotation::None,
+        (x, y) if x == y2 && y == -x2 => Rotation::Rotate90,
+        (x, y) if x == -y2 && y == -x2 => Rotation::Rotate180,
+        (x, y) if x == -y2 && y == x2 => Rotation::Rotate270,
+        (x, y) if x == y2 && y == x2 => Rotation::Mirror,
+        (x, y) if x == x2 && y == -y2 => Rotation::MirrorRotation90,
+        (x, y) if x == -y2 && y == -x2 => Rotation::MirrorRotation180,
+        (x, y) if x == -x2 && y == y2 => Rotation::MirrorRotation270,
+        _ => panic!("Not the same length!"),
+    }
+}
+
+fn rotate_grid_spot(spot: &mut GridSpot, rotation: Rotation) {
+    let saved_x = spot.assigned_x;
+    let saved_y = spot.assigned_y;
+    match rotation {
+        Rotation::None => {}
+        Rotation::Rotate90 => {
+            spot.assigned_x = saved_y;
+            spot.assigned_y = -saved_x;
+        }
+        Rotation::Rotate180 => {
+            spot.assigned_x = -saved_y;
+            spot.assigned_y = -saved_x;
+        }
+        Rotation::Rotate270 => {
+            spot.assigned_x = -saved_y;
+            spot.assigned_y = saved_x;
+        }
+        Rotation::Mirror => {
+            spot.assigned_x = saved_y;
+            spot.assigned_y = saved_x;
+        }
+        Rotation::MirrorRotation90 => {
+            spot.assigned_x = saved_x;
+            spot.assigned_y = -saved_y;
+        }
+        Rotation::MirrorRotation180 => {
+            spot.assigned_x = -saved_y;
+            spot.assigned_y = -saved_x;
+        }
+        Rotation::MirrorRotation270 => {
+            spot.assigned_x = -saved_x;
+            spot.assigned_y = saved_y;
+        }
+    }
 }
